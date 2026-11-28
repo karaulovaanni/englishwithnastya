@@ -1,0 +1,159 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Пробный урок английского</title>
+<link rel="stylesheet" href="lesson.css"><main>
+<header><div class="brand"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6C9 3 5 3 2 4v14c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-7-1-10 2v14"/></svg></span><h1>Пробный урок английского</h1></div><button id="pause">Пауза</button></header>
+<section id="card" aria-labelledby="title"><div class="prompt"><div class="small" id="step"></div><h2 id="title" tabindex="-1"></h2><p id="instruction"></p><div class="focus" id="sample" lang="en" hidden></div></div><div class="scene" id="scene" hidden></div><div class="choices" id="choices" hidden></div><div class="actions"><button id="listen" hidden>Послушать</button><button id="hint" hidden aria-expanded="false">Показать подсказку</button></div><p id="clue" class="hint" hidden></p><p id="feedback" role="status"></p></section>
+<footer><button id="back">Назад</button><select id="jump" aria-label="Перейти к этапу"></select><button id="next" class="primary">Дальше</button></footer>
+<details id="teacher"><summary>Подсказки для преподавателя</summary><p id="note"></p></details>
+</main>
+<script>
+const words = [
+ ['wake up','wake','просыпаюсь'],
+ ['brush my teeth','brush','чищу зубы'],
+ ['have breakfast','breakfast','завтракаю'],
+ ['do my homework','homework','делаю домашнее задание'],
+ ['go to bed','bed','ложусь спать']
+];
+const stages=['Знакомство','Знакомые слова','Чтение','Перерыв','Грамматика','Аудирование','Daily Activities','Завершение'];
+const slides=[];
+const add=(stage,title,instruction,fields={})=>slides.push({stage,title,instruction,...fields});
+const choice=(stage,title,instruction,options,correct,fields={})=>add(stage,title,instruction,{options,correct,...fields});
+for(const [sample,clue] of [
+ ["What's your name?","My name is …"],["How old are you?","I’m …"],["How are you today?","I’m okay. / I’m good. / I’m tired."],["What's your favourite colour?","My favourite colour is …"],["Do you like English?","Yes, I do. / No, I don’t."],["Have you got a pet?","Yes, I have. / No, I haven’t."]
+]) add(0,'Let’s meet','Послушай и ответь, как тебе удобно.',{sample,clue,note:'Произнеси вопрос. Если нужно, покажи пример своего ответа и предложи ученице закончить фразу.'});
+for(const [scene,options,correct] of [['cat',['dog','cat','fish'],1],['apple',['apple','banana','orange'],0],['books',['pencils','pens','books'],2],['sun',['moon','sun','star'],1]]) choice(1,'What can you see?','Назови картинку или выбери слово.',options,correct,{scene,note:'Сначала дай время назвать картинку, затем предложи выбрать. Отметь, где получилось самостоятельно.'});
+for(const sample of ['A   B   D   E','G   I   S   W','cat   dog   pen','red   sun','cake   fish','green   school','I have a cat.','My cat is black.','I like my cat.']) add(2,'Read','Прочитай столько, сколько хочется попробовать.',{sample,note:'Можно читать по одному слову. Если трудно, прочитай первый пример вместе или перейди к следующему этапу.'});
+const pet='My name is Kate. I am ten. I have got a cat. His name is Max. Max is black.';
+add(2,'My pet','Прочитай короткий текст.',{sample:pet,scene:'cat'});
+for(const [title,options,correct] of [['How old is Kate?',['Nine','Ten','Eleven'],1],['Has she got a dog or a cat?',['A dog','A cat'],1],['What colour is Max?',['Black','Brown','White'],0]]) choice(2,title,'Выбери ответ. Текст можно открыть ещё раз.',options,correct,{clue:pet});
+add(3,'Перерыв','Можно встать, потянуться или сделать глоток воды.',{scene:'water',note:'Возвращайся к уроку, когда ученица будет готова.'});
+for(const [sample,options,correct] of [['Kate → …',['He','She'],1],['Max and Kate → …',['We','They'],1],['I … happy.',['am','is'],0],['She … my friend.',['are','is'],1],['I … got a cat.',['have','has'],0],['He … got a dog.',['have','has'],1],['I … apples.',['likes','like'],1],['She … tennis.',['plays','play'],0]]) choice(4,'Choose','Выбери слово для пропуска.',options,correct,{sample});
+add(4,'Build a sentence','Нажимай на слова по порядку.',{tokens:['a cat.','have','I'],order:[2,1,0],clue:'Начни с I.'});
+for(const [audio,options,correct] of [['I have a brown dog.',['brown-dog','white-dog','cat'],0],['I like apples.',['banana','green-apple','orange'],1],['There are three books.',['book book','book book book book','book book book'],2]]) choice(5,'Listen and choose','Послушай и выбери картинку.',options,correct,{audio,note:'Можно повторить запись. Если озвучка недоступна, прочитай вслух: '+audio});
+for(const [sample,scene,clue] of words) add(6,'Learn new words','Посмотри, послушай и повтори, если хочешь.',{sample,scene,clue});
+for(const [i,w] of words.entries()){
+ const variants=[(i+2)%5,i,(i+4)%5]; if(i%2===0) variants.reverse(); if(i===1||i===4) variants.push(variants.shift());
+ const indexes=i%2===0?[i,(i+2)%5,(i+4)%5]:variants;
+ choice(6,'Listen and point','Послушай и покажи картинку.',indexes.map(j=>words[j][1]),indexes.indexOf(i),{audio:w[0],note:'Если озвучка недоступна, произнеси: '+w[0]});
+}
+for(const i of [1,3,0,4,2]){
+ const ids=[(i+2)%5,(i+4)%5];ids.splice(i%3,0,i);
+ choice(6,'Match','Подбери фразу к картинке.',ids.map(j=>words[j][0]),ids.indexOf(i),{scene:words[i][1]});
+}
+add(6,'Mime and guess','Покажи действие жестом. Пусть другой угадает.',{scene:'brush',clue:'brush my teeth',note:'Сначала сама покажи жест. Затем поменяйтесь ролями.'});
+add(6,'Mime and guess','Покажи ещё одно действие.',{scene:'bed',clue:'go to bed'});
+for(const [sample,options,correct] of [['I … up.',['have','wake'],1],['I … breakfast.',['have','brush'],0],['I … my homework.',['go','do'],1],['I … my teeth.',['brush','wake'],0],['I … to bed.',['do','go'],1]]) choice(6,'Choose the word','Выбери, какое слово пропущено.',options,correct,{sample});
+add(6,'Put the words in order','Нажимай на слова по порядку.',{tokens:['my teeth.','I','brush'],order:[1,2,0],clue:'I → brush → my teeth.'});
+add(6,'Put the words in order','Нажимай на слова по порядку.',{tokens:['to bed.','go','I'],order:[2,1,0],clue:'I → go → to bed.'});
+add(6,'My day','Выбери картинку и скажи фразу про свой день.',{options:words.map(w=>w[1]),personal:true,clue:'Начни с I.'});
+add(6,'Memory challenge','Посмотри на картинки. Вспомни одну или несколько фраз.',{scene:'wake breakfast bed',clue:'wake up · have breakfast · go to bed'});
+add(7,'How was it?','Что понравилось? Что хочется повторить в следующий раз?',{options:['Было легко','Было по-разному','Хочу ещё потренироваться'],note:'Поблагодари ученицу и назови конкретное действие, которое у неё получилось.'});
+
+const artwork = {
+ wake:'Девочка просыпается', brush:'Девочка чистит зубы',
+ breakfast:'Девочка завтракает', homework:'Девочка делает домашнее задание',
+ bed:'Девочка спит в кровати', cat:'Чёрный кот', apple:'Красное яблоко',
+ books:'Стопка книг', sun:'Солнце', 'brown-dog':'Коричневый щенок',
+ 'white-dog':'Белый щенок', banana:'Банан', 'green-apple':'Зелёное яблоко',
+ orange:'Апельсин', hello:'Девочка машет рукой', water:'Стакан воды', book:'Книга'
+};
+function placePictures(container, keys) {
+ container.classList.toggle('multi', keys.length > 1);
+ const images=keys.map(key=>{
+   const picture=document.createElement('img');
+   picture.src='art/'+key+'.webp';
+   picture.alt=artwork[key];
+   return picture;
+ });
+ container.replaceChildren(...images);
+ if(keys.length>1 && keys.every(key=>key===keys[0])){
+   container.setAttribute('aria-label',keys.length+' · '+artwork[keys[0]]);
+   images.forEach(picture=>picture.alt='');
+ }
+}
+
+const el=id=>document.getElementById(id);
+let current=0,paused=false,session=0;
+const jump=el('jump');
+stages.forEach((stage,i)=>jump.add(new Option(stage,slides.findIndex(s=>s.stage===i))));
+function stop(){window.speechSynthesis?.cancel();}
+function show(focus=true){
+ const version=++session,s=slides[current];
+ stop();
+ el('pause').textContent=paused?'Продолжить':'Пауза';
+ el('step').textContent=paused?'':('Этап '+(s.stage+1)+' из '+stages.length+' · '+stages[s.stage]);
+ el('title').textContent=paused?'Пауза':s.title;
+ el('instruction').textContent=paused?'Продолжим, когда будешь готова.':s.instruction;
+ const scene=paused?'':s.scene||(s.stage===0?'hello':'');
+ document.body.dataset.stage=paused?'0':String(s.stage);
+ el('card').classList.toggle('with-art',Boolean(scene));
+ el('scene').hidden=!scene;
+ placePictures(el('scene'),scene?scene.split(' '):[]);
+ el('sample').textContent=s.sample||'';
+ el('sample').hidden=paused||!s.sample;
+ el('feedback').textContent='';
+ el('clue').textContent=s.clue||'';
+ el('clue').hidden=true;
+ el('hint').hidden=paused||!s.clue;
+ el('hint').textContent='Показать подсказку';
+ el('hint').setAttribute('aria-expanded','false');
+ el('listen').hidden=paused||!(s.audio||s.sample&&[0,6].includes(s.stage)&&!s.options);
+ el('note').textContent=s.note||'Можно дать время подумать, повторить инструкцию или перейти дальше.';
+ el('teacher').hidden=paused;
+ jump.value=slides.findIndex(item=>item.stage===s.stage);
+ jump.disabled=paused;
+ el('back').disabled=paused||current===0;
+ el('next').disabled=paused;
+ el('next').textContent=current===slides.length-1?'К началу':'Дальше';
+ const options=s.options||s.tokens||[],box=el('choices');
+ const isPictureChoice=(s.stage===5||s.stage===6&&Boolean(s.audio||s.personal))&&options.length>0;
+ box.classList.toggle('picture-choices',isPictureChoice);
+ box.replaceChildren();
+ box.hidden=paused||options.length===0;
+ let progress=0;
+ options.forEach((label,i)=>{
+   const b=document.createElement('button');
+   if(isPictureChoice) placePictures(b,label.split(' '));
+   else b.textContent=label;
+   if(s.tokens||s.options&&s.stage!==7&&!s.audio&&!s.personal)b.lang='en';
+   b.setAttribute('aria-pressed','false');
+   b.onclick=()=>{
+     if(s.order){
+       if(i!==s.order[progress]){el('feedback').textContent='Попробуй другое слово.';return;}
+       b.disabled=true;b.classList.add('selected');b.setAttribute('aria-pressed','true');
+       progress++;
+       el('feedback').textContent=s.order.slice(0,progress).map(id=>options[id]).join(' ')+(progress===s.order.length?' ✓':'');
+       (box.querySelector('button:not(:disabled)')||el('next')).focus();
+       return;
+     }
+     for(const item of box.children){item.classList.toggle('selected',item===b);item.setAttribute('aria-pressed',String(item===b));}
+     if(s.personal)el('feedback').textContent='I '+words[i][0]+'.';
+     else if(s.correct===undefined)el('feedback').textContent='Спасибо за ответ!';
+     else el('feedback').textContent=i===s.correct?'Верно!':'Можно попробовать ещё раз.';
+   };
+   box.append(b);
+ });
+ el('hint').onclick=()=>{
+   el('clue').hidden=!el('clue').hidden;
+   el('hint').textContent=el('clue').hidden?'Показать подсказку':'Скрыть подсказку';
+   el('hint').setAttribute('aria-expanded',String(!el('clue').hidden));
+ };
+ el('listen').onclick=()=>{
+   const unavailable=()=>{if(version===session)el('feedback').textContent='Озвучка недоступна. Преподаватель может прочитать фразу.';};
+   if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){unavailable();return;}
+   stop();
+   const utterance=new SpeechSynthesisUtterance(s.audio||s.sample);
+   utterance.lang='en-GB';utterance.rate=.82;
+   const voices=speechSynthesis.getVoices();
+   const voice=voices.find(v=>v.lang==='en-GB')||voices.find(v=>v.lang.startsWith('en'));
+   if(voice)utterance.voice=voice;
+   utterance.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))unavailable();};
+   speechSynthesis.speak(utterance);
+ };
+ if(focus)el('title').focus();
+}
+el('pause').onclick=()=>{paused=!paused;show()};
+el('next').onclick=()=>{current=(current+1)%slides.length;show()};
+el('back').onclick=()=>{if(current>0){current--;show();}};
+jump.onchange=()=>{current=Number(jump.value);show();};
+show(false);
+</script></html>
