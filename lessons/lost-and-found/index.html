@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../favicon.png">
+<title>Бюро находок · Jobs</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101e2d;color:#f9f4e8;font:17px system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:24px}header,.bar,.actions,.choices{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:clamp(32px,6vw,58px);letter-spacing:-.055em;margin:0}p{line-height:1.45}header p{margin:4px 0 20px;color:#c1d1df}button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 15px;background:#294158;font-weight:650}button:hover{filter:brightness(1.12)}button:focus-visible{outline:3px solid #fbca73;outline-offset:4px}button[aria-pressed=true],.primary{background:#ffcc76;color:#332309}.bar{margin-bottom:14px}.count{margin-left:auto;color:#d8e7ef;font-weight:700}.scene{position:relative;overflow:hidden;isolation:isolate;height:clamp(385px,58vw,545px);border-radius:22px;background:linear-gradient(180deg,#a1cfc1 0 70%,#d6aa83 70%);border:5px solid #324d61;box-shadow:0 14px 40px #0005}.scene.archive{background:linear-gradient(180deg,#b6b5e2 0 70%,#c89b82 70%)}.scene::after{content:"";position:absolute;z-index:-1;inset:70% 0 0;background:repeating-linear-gradient(175deg,transparent 0 29px,#51321b22 30px 32px)}.rug{position:absolute;z-index:-1;left:25%;top:74%;width:56%;height:22%;background:#ac5970;border:8px double #ef9c9e;border-radius:50%;transform:rotate(-3deg)}.archive .rug{background:#47679d;border-color:#8ea9d0}.spot{position:absolute;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;padding:0;background:transparent;filter:drop-shadow(3px 8px 4px #24362d42)}.spot:hover{filter:drop-shadow(0 0 5px #fff) brightness(1.08)}.spot .label{background:#142c40;color:#fff;padding:5px 9px;border-radius:8px;font-size:clamp(11px,2vw,15px);white-space:normal;z-index:2}.spot.done .label{background:#155841}.spot.done .label::before{content:"✓ "}.prop{display:grid;place-items:center;width:100%;height:100%;min-height:48px;font-size:clamp(32px,8vw,86px);line-height:1;position:relative}.desk .prop,.cabinet .prop,.shelf .prop{border:7px solid #68432f;border-radius:8px;background:repeating-linear-gradient(180deg,#b77b52 0 28%,#77432c 29% 34%)}.desk .prop::after,.cabinet .prop::after,.shelf .prop::after{content:"";width:26%;height:6px;border-radius:6px;background:#ffca75;position:absolute;top:21%}.curtain .prop{border:7px solid #f9e7cb;border-top:9px solid #654455;background:repeating-linear-gradient(90deg,#ab4c63 0 14%,#d7798d 17% 31%);border-radius:4px}.curtain .prop span,.desk .prop span,.cabinet .prop span{visibility:hidden}.sofa .prop{border:7px solid #3e506e;background:#6b88b4;border-radius:25px 25px 10px 10px}.shelf .prop{background:repeating-linear-gradient(180deg,#7f5140 0 9%,#f3d7aa 10% 45%,#7f5140 46% 55%)}.progress{height:7px;background:#304657;border-radius:10px;margin:12px 0;overflow:hidden}.progress div{height:100%;background:#ffcc76;transition:width .25s}.foot{display:flex;justify-content:space-between;gap:10px;align-items:center;color:#c1d1df}.foot button{font-size:14px}dialog{width:min(92vw,580px);max-height:90vh;overflow:auto;border:0;border-radius:21px;padding:22px;color:#182b3c;background:#fff8ea;box-shadow:0 16px 80px #0007}dialog::backdrop{background:#101e2dc4}dialog button{background:#e0e9ed;color:#152d42}dialog .primary{background:#174b65;color:#fff}.close{float:right;padding:6px 11px}.object{font-size:68px;line-height:1.2;margin:0}.object span{margin-right:6px}h2{margin:8px 0}.choices{margin:12px 0;align-items:stretch}.choice{width:min(30%,142px);min-width:76px;font-size:14px;padding:8px}.choice img,.wrong img{display:block;width:100%;height:67px;object-fit:contain;background:#fff;border-radius:8px}.wrong img{width:92px;margin:8px 0}.word{font-size:25px;color:#164b64}.feedback{color:#1e6552;font-weight:650;min-height:1.5em;margin:7px 0}input{max-width:100%;font:inherit;border:1px solid #93abb4;border-radius:8px;padding:9px}.written{margin-top:10px}details{margin:8px 0}summary{cursor:pointer}@media(max-width:520px){main{padding:12px}.bar button{padding:8px}.count{margin-left:0}.foot{font-size:14px}.scene{border-width:3px}}
+</style>
+<main>
+<a href="../../index.html#lessons" style="display:inline-block;margin-bottom:12px;color:#d8e7ef">Все уроки</a>
+<header><div><h1>Бюро находок</h1><p>Открой тайник и верни вещь владельцу.</p></div></header>
+<nav class="bar" aria-label="Комнаты"><button data-room="0">Приёмная</button><button data-room="1">Архив</button><span class="count" id="count" aria-live="polite"></span></nav>
+<section id="scene" class="scene" aria-label="Тайники комнаты"></section>
+<div class="progress" aria-hidden="true"><div id="fill"></div></div>
+<div class="foot"><span id="status" aria-live="polite"></span><button id="reset">Начать заново</button></div>
+</main>
+<dialog id="mission" aria-labelledby="title"><button class="close" aria-label="Закрыть" id="close">✕</button><div id="panel"></div></dialog>
+<script>
+const jobs = [
+ {word:'teacher', person:'Учитель', thing:'Проверенные тетради', icon:'📚', place:'Ящик стола', prop:'desk', art:'', pos:[7,55,31,26], pronoun:'She'},
+ {word:'pupil', person:'Ученик', thing:'Школьный рюкзак с пеналом', icon:'🎒 ✏️', place:'Под стулом', tag:1, prop:'chair', art:'🪑', pos:[37,65,16,25], pronoun:'He'},
+ {word:'pilot', person:'Пилот', thing:'Фуражка и посадочный талон', icon:'🧢 🎫', place:'За шторой', prop:'curtain', art:'', pos:[36,10,23,43], pronoun:'He', tag:3},
+ {word:'fireman', person:'Пожарный', thing:'Пожарный шлем', icon:'⛑️', place:'Шкаф', prop:'cabinet', art:'', pos:[70,12,22,48], pronoun:'He', tag:4},
+ {word:'housewife', person:'Домохозяйка', thing:'Фартук и список покупок', icon:'👩‍🍳 📝', place:'Корзина', prop:'basket', art:'🧺', pos:[75,66,20,23], pronoun:'She'},
+ {word:'doctor', person:'Врач', thing:'Стетоскоп', icon:'🩺', place:'Под диваном', prop:'sofa', art:'🛋️', pos:[5,53,34,27], pronoun:'She', tag:6},
+ {word:'policeman', person:'Полицейский', thing:'Полицейский жетон', icon:'🛡️', place:'Вешалка', prop:'rack', art:'🧥', pos:[40,13,16,37], pronoun:'He'},
+ {word:'farmer', person:'Фермер', thing:'Ключ от трактора', icon:'🔑 🚜', place:'За горшком', tag:7, prop:'plant', art:'🪴', pos:[44,58,17,28], pronoun:'He'},
+ {word:'postman', person:'Почтальон', thing:'Сумка с письмами', icon:'💼 ✉️', place:'Коробка у двери', prop:'box', art:'📦', pos:[77,65,19,23], pronoun:'He', tag:7},
+ {word:'zookeeper', person:'Смотритель зоопарка', thing:'Ведёрко с кормом для жирафа', icon:'🪣 🦒', place:'Верхняя полка', prop:'shelf', art:'📦', pos:[69,10,24,43], pronoun:'He'}
+].map((job,id)=>({...job,id}));
+const scene=document.querySelector('#scene'), dialog=document.querySelector('#mission'), panel=document.querySelector('#panel');
+const rooms=[...document.querySelectorAll('[data-room]')];
+let room=0, found=new Set(), active, opener, options=[], audio, assessment='';
+function draw(){
+ const current=jobs.slice(room*5,room*5+5);
+ rooms.forEach((button,index)=>button.setAttribute('aria-pressed',index===room));
+ scene.className='scene'+(room?' archive':'');
+ scene.innerHTML='<div class="rug"></div>'+current.map(job=>{
+  const [left,top,width,height]=job.pos;
+  return '<button class="spot '+job.prop+(found.has(job.id)?' done':'')+'" style="left:'+left+'%;top:'+top+'%;width:'+width+'%;height:'+height+'%" data-job="'+job.id+'"><span class="prop" aria-hidden="true"><span>'+job.art+'</span></span><span class="label">'+job.place+'</span></button>';
+ }).join('');
+ const here=current.filter(job=>found.has(job.id)).length;
+ document.querySelector('#count').textContent='В комнате '+here+' / 5';
+ document.querySelector('#fill').style.width=(found.size*10)+'%';
+ document.querySelector('#status').textContent=found.size===10?'Все вещи возвращены!':here===5?'Комната готова! Выбери другую.':'Возвращено вещей '+found.size+' / 10';
+}
+function play(job){
+ audio?.pause();
+ audio=new Audio('audio/'+job.word+'.mp3');
+ audio.play().catch(()=>{
+  const feedback=panel.querySelector('.feedback');
+  if(feedback)feedback.textContent='Звук не запустился. Попробуй нажать ещё раз.';
+ });
+}
+function view(extra){
+ panel.innerHTML='<div class="object" role="img" aria-label="'+active.thing+'">'+active.icon+'</div><h2 id="title">'+active.thing+'</h2>'+extra;
+}
+function question(){
+ const owner=jobs[active.tag];
+ const prompt='Is '+owner.pronoun.toLowerCase()+' a '+active.word+'?';
+ view('<p>Сотрудник бюро предлагает этого владельца. Проверь!</p><div class="wrong"><img src="cards/'+owner.word+'.webp" alt="'+owner.person+'"></div><p lang="en"><strong>'+prompt+'</strong></p><div class="actions"><button data-action="yes" lang="en">Yes</button><button data-action="no" lang="en">No</button></div><form class="written"><label for="answer">Или напиши ответ</label><div class="actions"><input id="answer" lang="en" autocomplete="off" placeholder="Yes, … / No, …"><button type="submit">Проверить</button></div></form><div class="feedback" role="status"></div>');
+}
+function choose(hint=false){
+ view('<p>'+ (assessment?'<strong lang="en">'+assessment+'</strong> Теперь найди владельца.':'Чья это вещь? Попробуй назвать профессию.')+'</p>'+
+ (hint?'<div class="choices">'+options.map(job=>'<button class="choice" data-owner="'+job.id+'" aria-label="'+job.person+'"><img src="cards/'+job.word+'.webp" alt="'+job.person+'"></button>').join('')+'</div><details><summary>Показать английские слова</summary><div class="actions">'+options.map(job=>'<button data-audio="'+job.id+'" lang="en">🔊 '+job.word+'</button>').join('')+'</div></details>':
+ '<div class="actions"><button class="primary" data-action="show">Выбрать владельца</button></div>')+'<div class="feedback" role="status"></div>');
+}
+function result(){
+ const pronoun=active.pronoun;
+ view('<p>Вещь вернулась владельцу!</p><div class="wrong"><img src="cards/'+active.word+'.webp" alt="'+active.person+'"></div><p class="word" lang="en"><strong>'+pronoun+'’s a '+active.word+'.</strong></p><div class="actions"><button data-audio="'+active.id+'" lang="en">🔊 '+active.word+'</button><button class="primary" data-action="finish">В комнату</button></div><div class="feedback" role="status"></div>');
+}
+scene.addEventListener('click',event=>{
+ opener=event.target.closest('[data-job]');
+ if(!opener)return;
+ active=jobs[Number(opener.dataset.job)];
+ assessment='';
+ const start=room*5;
+ options=[active,jobs[start+(active.id-start+1)%5],jobs[start+(active.id-start+3)%5]];
+ for(let i=options.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [options[i],options[j]]=[options[j],options[i]];
+ }
+ if(found.has(active.id))result();
+ else choose();
+ dialog.showModal();
+});
+function review(){
+ if(active.tag!==undefined && !assessment) question();
+ else choose(true);
+}
+panel.addEventListener('click',event=>{
+ const button=event.target.closest('button');
+ if(!button)return;
+ const {action,owner,audio:id}=button.dataset;
+ if(id!==undefined)play(jobs[Number(id)]);
+ if(action==='show')review();
+ if(action==='yes'||action==='no'){
+  const who=jobs[active.tag].pronoun.toLowerCase();
+  const correct=active.tag===active.id ? 'yes' : 'no';
+  if(action!==correct){panel.querySelector('.feedback').textContent='Посмотри на портрет ещё раз.';return;}
+  assessment=correct==='yes' ? 'Yes, '+who+' is.' : 'No, '+who+' isn’t.';
+  choose(true);
+ }
+ if(owner!==undefined){
+  if(Number(owner)!==active.id){panel.querySelector('.feedback').textContent='Эта вещь принадлежит другому герою. Попробуй ещё.';return;}
+  found.add(active.id);draw();result();play(active);
+ }
+ if(action==='finish')dialog.close();
+});
+panel.addEventListener('submit',event=>{
+ event.preventDefault();
+ const who=jobs[active.tag].pronoun.toLowerCase();
+ const answer=panel.querySelector('input').value.toLowerCase().replace(/[^a-z]/g,'');
+ const correct=active.tag===active.id ? 'yes' : 'no';
+ const accepted=correct==='yes'
+  ? ['yes','yes'+who+'is',who+'is']
+  : ['no','no'+who+'isnt','no'+who+'isnot',who+'isnt',who+'isnot'];
+ if(accepted.includes(answer)){
+  assessment=correct==='yes' ? 'Yes, '+who+' is.' : 'No, '+who+' isn’t.';
+  choose(true);
+ }else panel.querySelector('.feedback').textContent='Проверь портрет и попробуй ещё раз.';
+
+});
+rooms.forEach(button=>button.addEventListener('click',()=>{room=Number(button.dataset.room);draw();}));
+document.querySelector('#close').onclick=()=>dialog.close();
+dialog.addEventListener('close',()=>{audio?.pause();scene.querySelector('[data-job="'+active.id+'"]')?.focus();});
+document.querySelector('#reset').onclick=()=>{if(found.size && !confirm('Вернуть все вещи в тайники?'))return;found.clear();room=0;draw();};
+draw();
+</script>
