@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Тропинка к сюрпризу</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f5ff;color:#292449;font:1rem system-ui,sans-serif}main{max-width:980px;margin:auto;padding:clamp(16px,4vw,48px)}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}h1{font-size:clamp(1.7rem,5vw,3rem);margin:0;letter-spacing:-.04em}button,select,input{font:inherit;color:inherit;border:1px solid #d5caed;border-radius:12px;padding:10px 14px;background:white}button{cursor:pointer;font-weight:650}button:disabled{opacity:.48;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #805bed;outline-offset:3px}.primary{background:#5336a5;border-color:#5336a5;color:white}.scene{position:relative;height:clamp(290px,49vw,430px);overflow:hidden;border-radius:28px;background:linear-gradient(#c9e8ff 0 42%,#c9efab 43% 100%);box-shadow:0 12px 32px #32215f16}.trail{position:absolute;inset:0;width:100%;height:100%}.trail path{stroke-linecap:round}.trail path[stroke]{fill:none}.animal{display:block;width:clamp(64px,13vw,120px)}.hero,.prize{position:absolute;transform:translate(-50%,-82%);font-size:clamp(2rem,7vw,5rem);filter:drop-shadow(0 5px 2px #302c4130)}.hero{z-index:2;transition:left .42s ease,top .42s ease}.prize{z-index:1}.controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:18px}.status{text-align:center;font-weight:750;margin:14px 0 0}.reward{text-align:center;color:#392471;background:#ece0ff;border-radius:18px;margin:12px 0 0;padding:16px;overflow-wrap:anywhere;font-weight:800;font-size:1.2rem}dialog{border:0;border-radius:24px;padding:24px;color:inherit;width:min(92vw,440px);box-shadow:0 20px 70px #20154140}dialog::backdrop{background:#1e163b88}form{display:grid;gap:12px}h2{margin:0}label{display:grid;gap:5px;font-weight:650}input,select{min-width:0;width:100%}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){.hero{transition:none}}
+
+.hero{pointer-events:none}.prize{z-index:3;font-size:clamp(2rem,6vw,4rem);line-height:1;background:none;border:0;padding:5px}.prize:disabled{opacity:1}.prize:enabled{animation:bounce .85s ease-in-out infinite alternate}.reward:not([hidden]){animation:appear .5s both}.spark{position:absolute;top:37%;left:90%;z-index:4;pointer-events:none;font-size:clamp(1.25rem,4vw,2.1rem);animation:burst 1s ease-out both}
+@keyframes bounce{to{transform:translate(-50%,-109%) rotate(-7deg)}}@keyframes burst{from{transform:translate(-50%,-50%) scale(.3);opacity:1}to{transform:translate(var(--dx),var(--dy)) rotate(35deg);opacity:0}}@keyframes appear{from{scale:.7;opacity:.5}to{scale:1;opacity:1}}
+@media(prefers-reduced-motion:reduce){.prize,.spark,.reward{animation:none!important}}
+</style>
+<main>
+<header><h1>Тропинка к сюрпризу</h1><button id="settings">Настройки урока</button></header>
+<div class="scene">
+<svg class="trail" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+  <linearGradient id="sky" x2="0%" y2="100%"><stop stop-color="#b6def2"/><stop offset="1" stop-color="#e6f4ce"/></linearGradient>
+  <linearGradient id="meadow" x2="0%" y2="100%"><stop stop-color="#bddf94"/><stop offset="1" stop-color="#88b970"/></linearGradient>
+  <pattern id="flowers" width="100" height="85" patternUnits="userSpaceOnUse"><circle cx="18" cy="32" r="3" fill="#fcf1d2"/><circle cx="24" cy="36" r="2" fill="#fcf1d2"/><circle cx="68" cy="60" r="3" fill="#f8c5a1"/></pattern>
+  <g id="pine"><path d="M0 0v34" stroke="#815c48" stroke-width="9"/><path d="M0-89 29-34H19l19 37h-76l19-37h-10Z" fill="#4a8f69"/><path d="M0-89v92h-38l19-37h-10Z" fill="#3c785d"/></g>
+  <g id="bloom"><path d="M0 8v14m0-4-7-4m7 6 6-5" stroke="#407b47" stroke-width="2"/><circle r="8" fill="#f5aeb0"/><circle r="3" fill="#fff1a7"/></g>
+</defs>
+<rect width="1000" height="500" fill="url(#sky)"/>
+<circle cx="728" cy="74" r="44" fill="#fff1a7"/>
+<path d="M0 188Q154 50 326 171Q460 90 613 167Q796 64 1000 154V300H0Z" fill="#8ab99b"/>
+<path d="M0 226Q135 128 340 217Q521 116 725 206Q868 139 1000 191V500H0Z" fill="url(#meadow)"/>
+<rect y="235" width="1000" height="265" fill="url(#flowers)"/>
+<use href="#pine" x="48" y="221"/><use href="#pine" x="106" y="197"/><use href="#pine" x="161" y="232"/>
+<use href="#pine" x="841" y="179"/><use href="#pine" x="917" y="184"/><use href="#pine" x="970" y="214"/>
+<ellipse cx="899" cy="257" rx="81" ry="51" fill="#e4edab"/>
+<path d="M553 178Q462 248 548 335T581 525" stroke="#68aec0" stroke-width="84"/>
+<path d="M553 178Q462 248 548 335T581 525" stroke="#91d3d9" stroke-width="65"/>
+<path d="M92 402 C215 438 284 254 431 280 S624 435 749 323 Q816 251 903 252" stroke="#a27e56" stroke-width="69"/>
+<path d="M92 402 C215 438 284 254 431 280 S624 435 749 323 Q816 251 903 252" stroke="#f1cf94" stroke-width="59"/>
+<path d="M92 402 C215 438 284 254 431 280 S624 435 749 323 Q816 251 903 252" stroke="#f9deaa" stroke-width="43"/>
+<g transform="translate(537 326) rotate(25)">
+  <rect x="-45" y="-35" width="90" height="70" rx="8" fill="#b78156"/>
+  <path d="M-30-31v62m15-62v62M0-31v62m15-62v62m15-62v62" stroke="#895d42" stroke-width="3"/>
+  <path d="M-44-35h88m-88 70h88" stroke="#734f3d" stroke-width="7"/>
+</g>
+<path id="trail" pathLength="100" stroke="#fff4c4" stroke-width="15" opacity=".85" d="M92 402 C215 438 284 254 431 280 S624 435 749 323 Q816 251 903 252"/>
+<use href="#bloom" x="145" y="455"/><use href="#bloom" x="174" y="437"/><use href="#bloom" x="392" y="353"/>
+<use href="#bloom" x="655" y="427"/><use href="#bloom" x="692" y="444"/><use href="#bloom" x="841" y="309"/><use href="#bloom" x="963" y="272"/>
+</svg>
+<div id="hero" class="hero" aria-hidden="true"></div>
+<button id="prize" class="prize" aria-label="Открыть сюрприз" aria-controls="reward" aria-expanded="false"></button><div id="sparks" aria-hidden="true"></div></div>
+<p id="status" class="status" role="status"></p><p id="reward" class="reward" hidden></p>
+<div class="controls"><button id="undo">Отменить шаг</button><button id="next" class="primary">Сделать шаг</button></div>
+</main>
+<dialog id="dialog"><form id="form"><h2>Настройки урока</h2>
+<label>Зверёк<select name="animal"><option value="fox">🦊 Лисёнок</option><option value="rabbit">🐰 Зайчонок</option><option value="cat">🐱 Котёнок</option><option value="bear">🐻 Медвежонок</option><option value="frog">🐸 Лягушонок</option><option value="pig">🐷 Поросёнок</option></select></label>
+<label>Награда<select name="gift"><option value="auto">Подобрать для зверька</option><option value="star">⭐ Золотая звезда</option><option value="cake">🧁 Кекс с сюрпризом</option><option value="rainbow">🌈 Радуга</option><option value="butterflies">🦋 Танец бабочек</option><option value="meteor">🌠 Звездопад</option><option value="balloons">🎈 Воздушные шары</option><option value="crown">👑 Лесная корона</option><option value="flower">🌸 Волшебный цветок</option><option value="icecream">🍦 Мороженое</option><option value="treasure">💎 Сокровище</option><option value="custom">Свой сюрприз</option></select></label>
+<label id="customLabel" hidden>Текст сюрприза<input name="custom" maxlength="90" placeholder="Например, выбираешь игру в конце урока"></label>
+<label>Количество шагов<select name="total"><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+<div class="actions"><button type="submit" class="primary">Начать новый урок</button><button type="button" id="cancel">Закрыть</button></div>
+</form></dialog>
+<script>
+const animals = {fox:['🦊','🍓','Корзинка ягод'],rabbit:['🐰','🥕','Хрустящая морковка'],cat:['🐱','🧶','Клубок для котёнка'],bear:['🐻','🍯','Горшочек мёда'],frog:['🐸','🪷','Цветок кувшинки'],pig:['🐷','🍎','Красное яблоко']};
+const gifts = {star:['⭐','Золотая звезда'],cake:['🧁','Кекс с сюрпризом'],rainbow:['🌈','Радуга'], butterflies:['🦋','Танец бабочек'], meteor:['🌠','Звездопад'], balloons:['🎈','Воздушные шары'], crown:['👑','Лесная корона'], flower:['🌸','Волшебный цветок'], icecream:['🍦','Мороженое'], treasure:['💎','Сокровище']};
+const byId = id => document.getElementById(id);
+const form = byId('form');
+const fields = form.elements;
+const dialog = byId('dialog');
+const key = 'nastya-surprise-trail';
+let state = {animal:'fox',gift:'auto',custom:'',total:5,step:0};
+try { state = JSON.parse(localStorage.getItem(key)) || state; } catch {}
+const track = byId('trail');
+const length = track.getTotalLength();
+function position(element,index) {
+  const point = track.getPointAtLength(length * index / state.total);
+  element.style.left = (point.x / 10) + '%';
+  element.style.top = (point.y / 5) + '%';
+}
+function currentGift() {
+  const [,icon,label] = animals[state.animal];
+  if(state.gift === 'auto') return [icon,label];
+  if(state.gift === 'custom') return ['🎉',state.custom];
+  return gifts[state.gift];
+}
+function celebrate() {
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const [icon] = currentGift();
+  const layer = byId('sparks');
+  for(let i=0;i<9;i++) {
+    const spark = document.createElement('span');
+    const angle = Math.PI * (.22 + 1.65 * i / 8);
+    spark.className = 'spark';
+    spark.textContent = i % 3 ? icon : '✨';
+    spark.style.setProperty('--dx',(Math.cos(angle)*86-27)+'px');
+    spark.style.setProperty('--dy',(Math.sin(angle)*88-28)+'px');
+    layer.append(spark);
+    spark.addEventListener('animationend',()=>spark.remove(),{once:true});
+  }
+}
+function render() {
+  const {animal,total,step} = state;
+  const [icon,label] = currentGift();
+  const finished = step === total;
+  const opened = finished && Boolean(state.opened);
+  track.style.visibility = step ? 'visible' : 'hidden';
+  track.style.strokeDasharray = (step / total * 100) + ' 101';
+  const hero = byId('hero');
+  if (hero.dataset.animal !== animal) {
+    const portrait = new Image();
+    portrait.src = animal + '.svg';
+    portrait.className = 'animal';
+    portrait.alt = '';
+    hero.replaceChildren(portrait);
+    hero.dataset.animal = animal;
+  }
+  position(hero,step);
+  const prize = byId('prize');
+  prize.textContent = opened ? icon : '🎁';
+  prize.disabled = !finished;
+  prize.setAttribute('aria-expanded',String(opened));
+  prize.setAttribute('aria-label',opened ? 'Повторить анимацию награды' : finished ? 'Открыть сюрприз' : 'Закрытая коробка с сюрпризом');
+  position(prize,total);
+  prize.style.top = '39%';
+  byId('status').textContent = opened ? 'Ура, мы дошли!' : finished ? 'Нажми на коробку!' : 'Шагов пройдено: ' + step + ' из ' + total;
+  byId('reward').hidden = !opened;
+  byId('reward').textContent = opened ? icon + ' ' + label : '';
+  byId('next').disabled = finished;
+  byId('undo').disabled = step === 0;
+  try { localStorage.setItem(key,JSON.stringify(state)); } catch {}
+}
+byId('prize').addEventListener('click',()=>{
+  state.opened = true;
+  render();
+  byId('sparks').replaceChildren();
+  celebrate();
+});
+function showCustom() {
+  const custom = fields.gift.value === 'custom';
+  byId('customLabel').hidden = !custom;
+  fields.custom.required = custom;
+}
+fields.gift.addEventListener('change',showCustom);
+fields.custom.addEventListener('input',()=>fields.custom.setCustomValidity(''));
+byId('settings').addEventListener('click',()=>{
+  for (const name of ['animal','gift','custom','total']) fields[name].value = state[name];
+  fields.custom.setCustomValidity('');
+  showCustom();
+  dialog.showModal();
+});
+byId('cancel').addEventListener('click',()=>dialog.close());
+form.addEventListener('submit',event=>{
+  event.preventDefault();
+  const custom = fields.custom.value.trim();
+  if(fields.gift.value === 'custom' && !custom) {
+    fields.custom.setCustomValidity('Напиши, какой сюрприз откроется.');
+    fields.custom.reportValidity();
+    return;
+  }
+  state = {animal:fields.animal.value,gift:fields.gift.value,custom,total:Number(fields.total.value),step:0};
+  dialog.close();
+  byId('sparks').replaceChildren();
+  render();
+});
+byId('next').addEventListener('click',()=>{ state.step = Math.min(state.total,state.step+1); render(); });
+byId('undo').addEventListener('click',()=>{ state.step = Math.max(0,state.step-1); state.opened = false; byId('sparks').replaceChildren(); render(); });
+render();
+</script></html>
