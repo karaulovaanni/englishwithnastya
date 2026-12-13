@@ -39,12 +39,17 @@ const add = (stage,title,body) => sections[stage].push(panel(title,body));
  add(0,'Homework Check',()=>'<p>Прочитай фразу целиком по-английски.</p>'+model(line)+tip(answer));
 });
 const readText = () => '<div class="story" lang="en">'+story.map(line=>'<p>'+line+'</p>').join('')+'</div><div class="box"><strong>Word help</strong><br><span lang="en">and</span> — и<br><span lang="en">Tom and I</span> — Том и я, то есть мы</div>';
-add(1,'My Family Photo',()=>split(readText(),photo('story','Семейная фотография Эммы')));
-readingChecks.forEach(([line,answer,correction],i)=>add(1,'Yes or No?',()=>split(
- '<p>Прочитай утверждение и выбери ответ.</p>'+model((i+1)+'. '+line)+q(['Yes','No'],answer)+
- (correction?'<div id="correction" hidden><p>Найди в тексте фразу, которая исправляет утверждение.</p>'+tip(correction,'Проверить себя')+'</div>':''),
- '<details><summary>Посмотреть текст</summary>'+readText()+'</details>'+photo('story','Семья Эммы')
-)));
+const readingAnswers = new Map();
+add(1,'My Family Photo',()=>split(readText(),photo('story','Семейная фотография Эммы'))+
+ '<h3 lang="en">Yes or No?</h3><p>Прочитай утверждения. Выбери Yes, если верно, или No, если неверно. Если сомневаешься, посмотри в текст выше.</p>'+
+ '<ol class="reading-checks">'+readingChecks.map(([line,answer],i)=>{
+  const selected=readingAnswers.get(i);
+  return '<li><div class="reading-row"><span lang="en" id="reading-'+i+'">'+line+'</span>'+
+   '<div class="choices" role="group" aria-labelledby="reading-'+i+'">'+['Yes','No'].map(option=>
+    '<button type="button" lang="en" data-reading="'+i+'" data-answer="'+option+'" aria-pressed="'+(selected===option)+'">'+option+'</button>'
+   ).join('')+'</div></div><p class="feedback" aria-live="polite" data-wrong="'+(selected!==undefined&&selected!==answer)+'">'+
+   (selected===undefined?'':selected===answer?'Верно!':'Посмотри в текст и попробуй ещё раз.')+'</p></li>';
+ }).join('')+'</ol>');
 add(1,'Look and speak',()=>split('<p>Посмотри на Мэри и Сэма. Какие они?</p>'+tip('They are kind.','Показать пример')+
  '<p>Представь, что ты Эмма и рядом с тобой Том. Скажи, что вы счастливы.</p>'+tip('We are happy.'),photo('story','Семья Эммы')));
 add(2,'Brain Break',()=>'<p class="model">Две минуты отдыха</p>');
@@ -59,6 +64,29 @@ words.forEach(([word,translation,sentence,alt])=>add(3,'New Words · Feelings',(
 )));
 [1,2,0].forEach(correct=>add(3,'Listen and point',()=>'<p>Послушай фразу, выбери картинку и повтори.</p>'+say(words[correct][2],'Послушать фразу')+
  '<div class="tiles choices">'+words.map(([word],i)=>button(emotion(word,'Картинка '+String.fromCharCode(65+i),'practice')+String.fromCharCode(65+i),'match',i===correct?'yes':'no')).join('')+'</div>'+feedback));
+const chooseFeeling = [
+ ['sad','She is','Грустная девочка','practice'],
+ ['tired','He is','Уставший мальчик','practice'],
+ ['scared','She is','Мальчик и девочка смотрят на молнию','practice','Скажи про девочку.']
+];
+const sayFeeling = [
+ ['girl-tall','She is','Девочка с рюкзаком зевает','puppies','tired'],
+ ['sad','She is','Девочка смотрит вниз','speaking','sad'],
+ ['scared','He is','Мальчик и девочка смотрят на молнию','practice','scared','Скажи про мальчика.']
+];
+const feelingOptions = ['sad','tired','scared'];
+chooseFeeling.forEach(([word,start,alt,source,cue],i)=>add(3,'Look and choose',()=>split(
+ '<p>Посмотри на картинку и выбери слово. Потом произнеси фразу целиком.</p>'+
+ (cue?'<p>'+cue+'</p>':'')+model(start+' …')+
+ q([...feelingOptions.slice(i),...feelingOptions.slice(0,i)],word)+
+ '<div data-feeling-model hidden>'+model(start+' '+word+'.')+'</div>',emotion(word,alt,source)
+)));
+sayFeeling.forEach(([image,start,alt,source,word,cue])=>add(3,'Look and say',()=>split(
+ '<p>Посмотри на картинку. Вспомни слово и произнеси фразу целиком.</p>'+
+ (cue?'<p>'+cue+'</p>':'')+model(start+' …')+
+ '<details><summary>Показать слова</summary>'+q(feelingOptions,word)+'</details>'+
+ tip(start+' '+word+'.','Проверить фразу'),emotion(image,alt,source)
+)));
 add(4,'You are · Ты',()=>split('<p><strong>You are</strong> — я говорю прямо с тобой.</p><p>Один говорит о себе, второй обращается к нему.</p>'+
  model('I am tired.')+model('You are tired.')+'<p>Поменяйтесь ролями. Повторите с <strong>sad</strong>, затем со <strong>scared</strong>.</p>'+
  tip('I am sad. → You are sad.<br>I am scared. → You are scared.','Показать образцы'),emotion('sad','Собеседница смотрит на тебя')));
@@ -167,6 +195,17 @@ screen.addEventListener('click',event=>{
    control.disabled=true;
   }
  }
+ if(data.reading!==undefined){
+  const index=Number(data.reading);
+  const picked=data.answer;
+  const correct=picked===readingChecks[index][1];
+  readingAnswers.set(index,picked);
+  const row=control.closest('li');
+  row.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button===control)));
+  const response=row.querySelector('.feedback');
+  response.textContent=correct?'Верно!':'Посмотри в текст и попробуй ещё раз.';
+  response.dataset.wrong=String(!correct);
+ }
  if(data.match){
   const correct=data.match==='yes';
   const choices=control.closest('.choices');
@@ -174,8 +213,8 @@ screen.addEventListener('click',event=>{
   response.textContent=correct?'Верно!':'Попробуй ещё раз.';
   response.dataset.wrong=String(!correct);
   choices.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===control)));
-  const correction=document.querySelector('#correction');
-  if(correction&&correct)correction.hidden=false;
+  const feelingModel=choices.parentElement.querySelector('[data-feeling-model]');
+  if(feelingModel)feelingModel.hidden=!correct;
  }
  if(data.pattern!==undefined||data.word!==undefined){
   if(data.pattern!==undefined) selectedPattern=Number(data.pattern);
