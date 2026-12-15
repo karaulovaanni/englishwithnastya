@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Четыре игры на have got по Unit 10"><title>The Toy Club · Have got</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f1ff;color:#241744;font:17px system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:24px}header{background:#27164b;color:white;border-radius:28px;padding:30px 36px;display:flex;justify-content:space-between;align-items:center;gap:18px}h1{font-size:clamp(2rem,6vw,4rem);line-height:1;margin:7px 0 12px;letter-spacing:-.06em}header p{margin:0;color:#e5d7ff}.unit{color:#ffd881;font-weight:800}.score{background:#ffd881;color:#27164b;padding:12px 18px;border-radius:16px;white-space:nowrap;font-weight:800}nav,.chips,.actions{display:flex;flex-wrap:wrap;gap:8px}nav{margin:16px 0}button{font:inherit;font-weight:700;color:inherit;background:white;border:2px solid #ddd0f4;border-radius:13px;padding:10px 15px;cursor:pointer}button:hover:not(:disabled){border-color:#764bbb}button:focus-visible,input:focus-visible{outline:3px solid #9a55dd;outline-offset:3px}button:disabled{opacity:.5;cursor:default}nav button{flex:1;white-space:nowrap}nav button[aria-current=true],.primary{background:#552d98;color:white;border-color:#552d98}.panel{background:white;border:1px solid #e8def6;border-radius:24px;padding:24px;box-shadow:0 10px 32px #4326770b}h2{font-size:1.75rem;margin:0 0 6px}.meta{color:#68498a;font-weight:750;margin:0 0 8px}.instruction{margin:0 0 18px}.grid{display:grid;grid-template-columns: minmax(210px, .75fr) minmax(0,1.25fr);gap:20px}.scene{border-radius:18px;background:#fff2cf;display:grid;place-items:center;align-content:center;min-height:230px;padding:14px;gap:10px;text-align:center}.portrait{height:150px;max-width:100%;object-fit:contain;mix-blend-mode:multiply}.shape{display:block;width:120px;height:120px;background:#e34956;border:3px solid #241744;transform:rotate(5deg)}.triangle{background:#1671b6;clip-path:polygon(0 46%,100% 0,28% 100%);height:113px;width:145px;border:0;transform:none}.rectangle{width:160px;height:90px;background:#f47924;transform:rotate(-5deg)}.sentence{padding:14px;background:#f4edff;border:2px dashed #c1a8e7;border-radius:14px;min-height:59px;font-size:1.2rem;font-weight:750;margin:0 0 12px}.placeholder{color:#68498a;font-weight:500}.chips button{background:#f9f5ff}.actions{margin-top:14px}.feedback{min-height:26px;margin:12px 0 0;font-weight:750}.good{color:#23643d}.retry{color:#994322}.table{width:100%;border-collapse:separate;border-spacing:3px;font-size:14px;table-layout:fixed}.table img{width:30px;height:29px;object-fit:contain;mix-blend-mode:multiply;display:block;margin:auto}.table th,.table td{padding:3px;text-align:center;border-radius:6px}.table .yes{color:#1a693f}.table .no{color:#9e342c}.table .target{background:#ffd881;outline:2px solid #925c00}.table .current{background:#fffaf0}.original{font-size:1.55rem;font-weight:800}.mini{font-size:.9rem}.toolbar{margin-top:16px;display:flex;justify-content:flex-end}.toolbar button{font-size:.9rem}progress{width:100%;height:9px;accent-color:#7342bd;display:block;margin-top:16px}@media(max-width:680px){main{padding:12px}header{padding:20px;align-items:flex-start}.score{padding:8px 10px}.panel{padding:16px}.grid{grid-template-columns:1fr}.scene{min-height:155px}.portrait{height:125px}}
+.back{display:inline-block;margin-bottom:12px;color:#552d98;font-weight:700}</style></head>
+<body><main><a class="back" href="../../">К списку уроков</a><header><div><div class="unit">UNIT 10</div><h1>The Toy Club</h1><p>Тренируем <strong>got</strong> и <strong>hasn’t got</strong></p></div><div class="score" id="score"></div></header>
+<progress id="progress" max="28" value="0" aria-label="Прогресс"></progress><nav id="nav" aria-label="Игры"></nav><section id="game" class="panel"></section><div class="toolbar"><button id="restart">Начать заново</button></div></main>
+<script>
+const affirmative = {He:"He’s got", She:"She’s got", It:"It’s got"};
+const negative = {He:"He hasn’t got", She:"She hasn’t got", It:"It hasn’t got"};
+const clothing = {
+  He:["short hair","grey trousers","a lunchbox","a blue T-shirt"],
+  She:["long hair","a blue hat","a yellow T-shirt","a bag"]
+};
+const things = ["puzzle","doll","ball"];
+const characters = [
+  ["Jamie","He","jamie",[true,false,true]],
+  ["Angie","She","angie",[false,true,false]],
+  ["Dave","He","dave",[true,false,false]],
+  ["The cat","It","cat",[false,false,true]]
+];
+const affirmativeOptions = Object.values(affirmative);
+const negativeOptions = Object.values(negative);
+const shapeNames = ["square","triangle","rectangle"];
+const rounds = [
+  {title:"Кто что носит?", prompt:"Посмотри на картинку, скажи фразу и собери её из карточек.", items:
+    Object.entries(clothing).flatMap(([person, words]) => words.map((word, index) => ({
+      scene:person === "He" ? "boy" : "girl", cue:index === 0 ? "Волосы" : (person === "He" ? ["","Брюки","Что в руке?","Футболка"][index] : ["","Что на голове?","Футболка","Что в руке?"][index]),
+      answer:[affirmative[person],word], options:[affirmativeOptions,[word,clothing[person === "He" ? "She" : "He"][index],words[(index+1)%4]]]
+    })))},
+  {title:"Детектив фигур",prompt:"Посчитай стороны. Скажи, какая это фигура, и закончи описание.",items:[
+    {scene:"square",answer:["It’s got","four sides.","square"],options:[affirmativeOptions,["three sides.","four sides."],shapeNames]},
+    {scene:"triangle",answer:["It’s got","two long sides","and one short side.","triangle"],options:[affirmativeOptions,["two long sides","two short sides"],["and one short side.","and one long side."],shapeNames]},
+    {scene:"rectangle",answer:["It’s got","two long sides","and two short sides.","rectangle"],options:[affirmativeOptions,["two long sides","one long side"],["and two short sides.","and one short side."],shapeNames]}
+  ]},
+  {title:"Переключи на «нет»",prompt:"Прочитай утверждение и переделай его в отрицание.",items:
+    [["He","long hair"],["She","black hair"],["It","big eyes"],["She","green socks"],["He","black trousers"]].map(([person,word]) => ({
+      original:affirmative[person]+" "+word+".",answer:[negative[person],word],options:[[...negativeOptions,affirmative[person]],[word,"short hair","blue socks"]]
+    }))},
+  {title:"У кого игрушка?",prompt:"Найди выделенную клетку. Скажи, есть ли у героя эта игрушка.",items:
+    characters.flatMap(([name,person,key,owns], row) => things.map((thing,col) => ({
+      row,col,answer:[(owns[col] ? affirmative : negative)[person],"a "+thing],options:[[...affirmativeOptions,...negativeOptions],things.map(item=>"a "+item)]
+    })))}
+];
+const total = rounds.reduce((sum,round)=>sum+round.items.length,0);
+const completed = new Set();
+let roundIndex=0, itemIndex=0, picked=[], checked=false, message="", choices=[];
+const get = id=>document.getElementById(id);
+function shuffle(list){
+  const copy=[...list];
+  for(let i=copy.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [copy[i],copy[j]]=[copy[j],copy[i]];
+  }
+  return copy;
+}
+function start(round,item=0){
+  roundIndex=round;itemIndex=item;picked=[];checked=false;message="";
+  choices=(rounds[round].items[item]?.options ?? []).map(shuffle);
+  render();
+}
+function table(item){
+  return '<table class="table" aria-label="Игрушки героев"><thead><tr><th scope="col">Герой</th>'+things.map(t=>'<th scope="col"><img src="'+t+'.webp" alt="">'+t+'</th>').join('')+'</tr></thead><tbody>'+
+    characters.map(([name,person,key,owns],row)=>'<tr><th scope="row" class="'+(row===item.row?'current':'')+'"><img src="'+key+'.webp" alt="">'+name+'</th>'+
+     owns.map((yes,col)=>'<td class="'+(yes?'yes':'no')+' '+(row===item.row&&col===item.col?'target':'')+'"><span aria-label="'+(yes?'Есть':'Нет')+'">'+(yes?'✓':'✗')+'</span></td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function sentence(item,words){
+  const index=item.scene && shapeNames.includes(item.scene) ? item.answer.length-1 : -1;
+  return words.map((word,i)=>i===index?'It’s a '+word:word).join(' ')+(words.length===item.answer.length?'.':'');
+}
+function render(){
+  const round=rounds[roundIndex], item=round.items[itemIndex];
+  get('score').textContent='★ '+completed.size+' / '+total;
+  get('progress').value=completed.size;
+  get('nav').innerHTML=rounds.map((r,i)=>{
+    const done=r.items.every((_,j)=>completed.has(i+':'+j));
+    return '<button data-round="'+i+'" aria-current="'+(i===roundIndex)+'">'+(done?'✓ ':'')+r.title+'</button>';
+  }).join('');
+  if(!item){
+    get('game').innerHTML='<h2>'+(completed.size===total?'Все задания пройдены!':'Раунд завершён!')+'</h2><p>Собрано звёзд '+completed.size+' из '+total+'.</p>'+
+      (roundIndex<rounds.length-1?'<button class="primary" data-round="'+(roundIndex+1)+'">Следующая игра</button>':'');
+    return;
+  }
+  const scene=item.row!==undefined ? table(item) : item.original ? '<div class="original" lang="en">'+item.original+'</div>' :
+    shapeNames.includes(item.scene) ? '<span role="img" aria-label="'+({square:'У фигуры четыре равные стороны',triangle:'У фигуры три стороны',rectangle:'У фигуры четыре стороны, две длинные и две короткие'}[item.scene])+'" class="shape '+item.scene+'"></span>' :
+    '<img class="portrait" src="'+item.scene+'.webp" alt="'+(item.scene==='boy'?'Мальчик с ланчбоксом':'Девочка с сумкой')+'"><strong>'+item.cue+'</strong>';
+  const bank=choices[picked.length] ?? [];
+  get('game').innerHTML='<p class="meta">Задание '+(itemIndex+1)+' из '+round.items.length+'</p><h2>'+round.title+'</h2><p class="instruction">'+round.prompt+'</p><div class="grid"><div class="scene">'+scene+'</div><div>'+
+    '<div class="sentence" aria-live="polite">'+(picked.length?'<span lang="en">'+sentence(item,picked)+'</span>':'<span class="placeholder">Выбери начало фразы</span>')+'</div>'+
+    (!checked?'<div class="chips" lang="en">'+bank.map((word,i)=>'<button data-word="'+i+'">'+word+'</button>').join('')+'</div>':'')+
+    '<div class="actions">'+(checked?'<button class="primary" data-action="next">Дальше</button>':'<button class="primary" data-action="check" '+(picked.length!==item.answer.length?'disabled':'')+'>Проверить</button><button data-action="undo" '+(!picked.length?'disabled':'')+'>Убрать последнее</button>')+
+    '</div><p class="feedback '+(checked?'good':'retry')+'" role="status">'+message+'</p></div></div>';
+}
+document.querySelector('main').addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if(!button || button.disabled)return;
+  const {round,word,action}=button.dataset;
+  if(round!==undefined){
+    const index=Number(round);
+    const firstUnfinished=rounds[index].items.findIndex((_,j)=>!completed.has(index+':'+j));
+    start(index,Math.max(firstUnfinished,0));
+    get('nav').querySelector('[aria-current=true]').focus();return;
+  }
+  if(button.id==='restart'){
+    if(completed.size && !window.confirm('Сбросить звёзды и начать заново?'))return;
+    completed.clear();start(0);get('nav').querySelector('button').focus();return;
+  }
+  const item=rounds[roundIndex].items[itemIndex];
+  if(word!==undefined){picked.push(choices[picked.length][Number(word)]);message="";}
+  if(action==='undo'){picked.pop();message="";}
+  if(action==='next'){start(roundIndex,itemIndex+1);get('game').querySelector('button:not(:disabled)')?.focus();return;}
+  if(action==='check'){
+    const wrong=picked.findIndex((value,i)=>value!==item.answer[i]);
+    if(wrong===-1){
+      completed.add(roundIndex+':'+itemIndex);checked=true;message='Верно! ★';
+    }else{
+      picked=picked.slice(0,wrong);
+      message=wrong===0 ? 'Проверь, с каких слов начинается фраза.' : 'Посмотри на картинку или исходную фразу и выбери продолжение.';
+    }
+  }
+  render();
+  get('game').querySelector('.chips button, .primary:not(:disabled)')?.focus();
+});
+start(0);
+</script></body></html>
